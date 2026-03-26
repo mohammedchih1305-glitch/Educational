@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقرير اليومي للمشرف التربوي - النسخة المطورة</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --green: #27ae60; --yellow: #f1c40f; --blue: #3498db;
+            --red: #e74c3c; --purple: #9b59b6; --black: #2c3e50;
+            --gray: #7f8c8d; --orange: #e67e22; --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0; padding: 10px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .main-header {
+            background: var(--black);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--green);
+        }
+
+        .main-header h1 { margin: 0; font-size: 1.4rem; }
+
+        .section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 900;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            color: #2c3e50;
+        }
+
+        .section-title i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.85rem; }
+        input, textarea, select {
+            width: 100%; padding: 10px; border: 1px solid #ccc;
+            border-radius: 6px; box-sizing: border-box; font-family: 'Cairo';
+        }
+
+        /* تنسيق خاص بكل قسم بالألوان المطلوبة */
+        .sec-1 { border-right: 5px solid var(--green); }
+        .sec-2 { border-right: 5px solid var(--yellow); }
+        .sec-3 { border-right: 5px solid var(--blue); }
+        .sec-4 { border-right: 5px solid var(--red); background: #fffafa; }
+        .sec-5 { border-right: 5px solid var(--purple); }
+        .sec-6 { border-right: 5px solid var(--black); background: #f9f9f9; }
+        .sec-7 { border-right: 5px solid var(--gray); }
+        .sec-8 { border-right: 5px solid var(--orange); background: #fffcf9; } /* القسم الجديد */
+
+        .checks-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+        .check-item { display: flex; align-items: center; gap: 5px; font-size: 0.9rem; }
+        .check-item input { width: auto; }
+
+        .btn-area {
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            background: #fff;
+        }
+
+        button {
+            flex: 1; padding: 12px; border: none; border-radius: 8px;
+            font-weight: bold; cursor: pointer; font-family: 'Cairo'; font-size: 1rem;
+        }
+
+        .btn-save { background: var(--green); color: white; }
+        .btn-print { background: var(--black); color: white; }
+        .btn-reset { background: #eee; color: #333; }
+
+        .archive-section { padding: 20px; background: #ececec; }
+        .log-item {
+            background: white; padding: 12px; border-radius: 8px;
+            margin-bottom: 8px; border-right: 4px solid var(--orange);
+            cursor: pointer; font-size: 0.9rem;
+        }
+
+        @media print {
+            .btn-area, .archive-section, .btn-reset { display: none !important; }
+            .container { box-shadow: none; width: 100%; border: none; }
+            body { background: white; padding: 0; }
+            textarea { border: none; resize: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="main-header">
+        <h1>📓 السجل اليومي للمشرف التربوي</h1>
+    </div>
+
+    <!-- 1. المعلومات العامة -->
+    <div class="section sec-1">
+        <div class="section-title"><i style="background:var(--green)"></i> 🟢 1. المعلومات العامة</div>
+        <div class="grid">
+            <div><label>📅 التاريخ</label><input type="date" id="date"></div>
+            <div><label>🏫 المؤسسة</label><input type="text" id="school" placeholder="اسم المؤسسة"></div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>👤 اسم المشرف القائم بالتقرير</label>
+            <input type="text" id="supervisor" placeholder="اكتب اسم المشرف هنا">
+        </div>
+    </div>
+
+    <!-- 2. الغيابات -->
+    <div class="section sec-2">
+        <div class="section-title"><i style="background:var(--yellow)"></i> 🟡 2. غيابات التلاميذ</div>
+        <div class="grid">
+            <div><label>عدد التلاميذ الغائبين</label><input type="number" id="absCount"></div>
+            <div><label>الأقسام المعنية</label><input type="text" id="absClasses"></div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>أسماء الغائبين بالتفصيل</label>
+            <textarea id="absNames" rows="2"></textarea>
+        </div>
+    </div>
+
+    <!-- 3. غياب الأساتذة -->
+    <div class="section sec-3">
+        <div class="section-title"><i style="background:var(--blue)"></i> 🔵 3. غياب الأساتذة</div>
+        <textarea id="profAbs" rows="2" placeholder="اسم الأستاذ - المادة - هل تم تعويض الحصة؟"></textarea>
+    </div>
+
+    <!-- 4. الانضباط -->
+    <div class="section sec-4">
+        <div class="section-title"><i style="background:var(--red)"></i> 🔴 4. الانضباط</div>
+        <div class="checks-row">
+            <div class="check-item"><input type="checkbox" id="disc1"> شجار</div>
+            <div class="check-item"><input type="checkbox" id="disc2"> تأخر</div>
+            <div class="check-item"><input type="checkbox" id="disc3"> خروج بدون إذن</div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>تفاصيل وملاحظات حول الانضباط</label>
+            <textarea id="discNote" rows="2"></textarea>
+        </div>
+    </div>
+
+    <!-- 5. سير الدروس -->
+    <div class="section sec-5">
+        <div class="section-title"><i style="background:var(--purple)"></i> 🟣 5. سير الدروس</div>
+        <div class="grid">
+            <div>
+                <label>حالة سير الدروس</label>
+                <select id="lessonState">
+                    <option>سارت بشكل عادي ✅</option>
+                    <option>هناك بعض التذبذب ⚠️</option>
+                    <option>توقف في بعض الحصص ❌</option>
+                </select>
+            </div>
+            <div><label>نقص في الوسائل؟</label><input type="text" id="tools" placeholder="اذكر الوسائل الناقصة إن وجدت"></div>
+        </div>
+    </div>
+
+    <!-- 6. الحوادث -->
+    <div class="section sec-6">
+        <div class="section-title"><i style="background:var(--black)"></i> ⚫ 6. الحوادث</div>
+        <textarea id="incidents" rows="2" placeholder="سجل أي حادث أو إصابة أو مشكلة حادة بين التلاميذ..."></textarea>
+    </div>
+
+    <!-- 7. الملاحظات العامة -->
+    <div class="section sec-7">
+        <div class="section-title"><i style="background:var(--gray)"></i> ⚪ 7. الملاحظات العامة</div>
+        <textarea id="finalNotes" rows="2" placeholder="سجل ملاحظاتك حول مستوى التلاميذ أو أي مشاكل أخرى..."></textarea>
+    </div>
+
+    <!-- 8. معلومات إضافية (القسم الجديد) -->
+    <div class="section sec-8">
+        <div class="section-title"><i style="background:var(--orange)"></i> 🟠 8. معلومات إضافية للمشرف</div>
+        <div class="grid">
+            <div>
+                <label>عنوان المعلومة (مثلاً: زيارة رسمية)</label>
+                <input type="text" id="extraTitle" placeholder="أدخل عنواناً للمعلومة">
+            </div>
+            <div>
+                <label>التفاصيل</label>
+                <input type="text" id="extraDetail" placeholder="اكتب تفاصيل المعلومة هنا">
+            </div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>ملاحظات إضافية أخرى</label>
+            <textarea id="extraLong" rows="2" placeholder="أي إضافات يراها المشرف ضرورية للسجل..."></textarea>
+        </div>
+    </div>
+
+    <!-- الأزرار -->
+    <div class="btn-area">
+        <button class="btn-save" onclick="saveData()">💾 حفظ التقرير</button>
+        <button class="btn-print" onclick="window.print()">🖨️ طباعة الصفحة</button>
+        <button class="btn-reset" onclick="resetForm()">🧹 مسح البيانات</button>
+    </div>
+
+    <!-- الأرشيف -->
+    <div class="archive-section">
+        <h3>📂 التقارير السابقة المحفوظة</h3>
+        <div id="logHistory"></div>
+    </div>
+</div>
+
+<script>
+    // ضبط التاريخ الافتراضي لليوم
+    document.getElementById('date').valueAsDate = new Date();
+
+    function saveData() {
+        const report = {
+            date: document.getElementById('date').value,
+            supervisor: document.getElementById('supervisor').value,
+            school: document.getElementById('school').value,
+            absCount: document.getElementById('absCount').value,
+            absClasses: document.getElementById('absClasses').value,
+            absNames: document.getElementById('absNames').value,
+            profAbs: document.getElementById('profAbs').value,
+            incidents: document.getElementById('incidents').value,
+            finalNotes: document.getElementById('finalNotes').value,
+            // بيانات القسم الإضافي الجديد
+            extraTitle: document.getElementById('extraTitle').value,
+            extraDetail: document.getElementById('extraDetail').value,
+            extraLong: document.getElementById('extraLong').value,
+            id: Date.now()
+        };
+
+        let reports = JSON.parse(localStorage.getItem('supervisor_reports_v2') || '[]');
+        reports.unshift(report);
+        localStorage.setItem('supervisor_reports_v2', JSON.stringify(reports));
+        alert("تم حفظ التقرير بنجاح ✅");
+        showLogs();
+    }
+
+    function showLogs() {
+        const reports = JSON.parse(localStorage.getItem('supervisor_reports_v2') || '[]');
+        const container = document.getElementById('logHistory');
+        container.innerHTML = '';
+        reports.forEach((r, index) => {
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            div.innerHTML = `📅 التقرير: ${r.date} | 👤 المشرف: ${r.supervisor || 'غير مسجل'} | 🏫 ${r.school || 'مؤسسة عامة'}`;
+            div.onclick = () => loadEntry(index);
+            container.appendChild(div);
+        });
+    }
+
+    function loadEntry(index) {
+        const reports = JSON.parse(localStorage.getItem('supervisor_reports_v2'));
+        const r = reports[index];
+        document.getElementById('date').value = r.date;
+        document.getElementById('supervisor').value = r.supervisor;
+        document.getElementById('school').value = r.school;
+        document.getElementById('absCount').value = r.absCount;
+        document.getElementById('absClasses').value = r.absClasses;
+        document.getElementById('absNames').value = r.absNames;
+        document.getElementById('profAbs').value = r.profAbs;
+        document.getElementById('incidents').value = r.incidents;
+        document.getElementById('finalNotes').value = r.finalNotes;
+        // تحميل بيانات القسم الجديد
+        document.getElementById('extraTitle').value = r.extraTitle || '';
+        document.getElementById('extraDetail').value = r.extraDetail || '';
+        document.getElementById('extraLong').value = r.extraLong || '';
+        
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function resetForm() {
+        if(confirm("هل تريد مسح جميع البيانات الحالية في النموذج؟")) {
+            location.reload();
+        }
+    }
+
+    window.onload = showLogs;
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقرير اليومي للمشرف التربوي - النسخة المطورة</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --green: #27ae60; --yellow: #f1c40f; --blue: #3498db;
+            --red: #e74c3c; --purple: #9b59b6; --black: #2c3e50;
+            --gray: #7f8c8d; --orange: #e67e22; --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0; padding: 10px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .main-header {
+            background: var(--black);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--green);
+        }
+
+        .main-header h1 { margin: 0; font-size: 1.4rem; }
+
+        .section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 900;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            color: #2c3e50;
+        }
+
+        .section-title i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.85rem; }
+        input, textarea, select {
+            width: 100%; padding: 10px; border: 1px solid #ccc;
+            border-radius: 6px; box-sizing: border-box; font-family: 'Cairo';
+        }
+
+        /* تنسيق خاص بكل قسم بالألوان المطلوبة */
+        .sec-1 { border-right: 5px solid var(--green); }
+        .sec-2 { border-right: 5px solid var(--yellow); }
+        .sec-3 { border-right: 5px solid var(--blue); }
+        .sec-4 { border-right: 5px solid var(--red); background: #fffafa; }
+        .sec-5 { border-right: 5px solid var(--purple); }
+        .sec-6 { border-right: 5px solid var(--black); background: #f9f9f9; }
+        .sec-7 { border-right: 5px solid var(--gray); }
+        .sec-8 { border-right: 5px solid var(--orange); background: #fffcf9; } /* القسم الجديد */
+
+        .checks-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+        .check-item { display: flex; align-items: center; gap: 5px; font-size: 0.9rem; }
+        .check-item input { width: auto; }
+
+        .btn-area {
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            background: #fff;
+        }
+
+        button {
+            flex: 1; padding: 12px; border: none; border-radius: 8px;
+            font-weight: bold; cursor: pointer; font-family: 'Cairo'; font-size: 1rem;
+        }
+
+        .btn-save { background: var(--green); color: white; }
+        .btn-print { background: var(--black); color: white; }
+        .btn-reset { background: #eee; color: #333; }
+
+        .archive-section { padding: 20px; background: #ececec; }
+        .log-item {
+            background: white; padding: 12px; border-radius: 8px;
+            margin-bottom: 8px; border-right: 4px solid var(--orange);
+            cursor: pointer; font-size: 0.9rem;
+        }
+
+        @media print {
+            .btn-area, .archive-section, .btn-reset { display: none !important; }
+            .container { box-shadow: none; width: 100%; border: none; }
+            body { background: white; padding: 0; }
+            textarea { border: none; resize: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="main-header">
+        <h1>📓 السجل اليومي للمشرف التربوي</h1>
+    </div>
+
+    <!-- 1. المعلومات العامة -->
+    <div class="section sec-1">
+        <div class="section-title"><i style="background:var(--green)"></i> 🟢 1. المعلومات العامة</div>
+        <div class="grid">
+            <div><label>📅 التاريخ</label><input type="date" id="date"></div>
+            <div><label>🏫 المؤسسة</label><input type="text" id="school" placeholder="اسم المؤسسة"></div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>👤 اسم المشرف القائم بالتقرير</label>
+            <input type="text" id="supervisor" placeholder="اكتب اسم المشرف هنا">
+        </div>
+    </div>
+
+    <!-- 2. الغيابات -->
+    <div class="section sec-2">
+        <div class="section-title"><i style="background:var(--yellow)"></i> 🟡 2. غيابات التلاميذ</div>
+        <div class="grid">
+            <div><label>عدد التلاميذ الغائبين</label><input type="number" id="absCount"></div>
+            <div><label>الأقسام المعنية</label><input type="text" id="absClasses"></div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>أسماء الغائبين بالتفصيل</label>
+            <textarea id="absNames" rows="2"></textarea>
+        </div>
+    </div>
+
+    <!-- 3. غياب الأساتذة -->
+    <div class="section sec-3">
+        <div class="section-title"><i style="background:var(--blue)"></i> 🔵 3. غياب الأساتذة</div>
+        <textarea id="profAbs" rows="2" placeholder="اسم الأستاذ - المادة - هل تم تعويض الحصة؟"></textarea>
+    </div>
+
+    <!-- 4. الانضباط -->
+    <div class="section sec-4">
+        <div class="section-title"><i style="background:var(--red)"></i> 🔴 4. الانضباط</div>
+        <div class="checks-row">
+            <div class="check-item"><input type="checkbox" id="disc1"> شجار</div>
+            <div class="check-item"><input type="checkbox" id="disc2"> تأخر</div>
+            <div class="check-item"><input type="checkbox" id="disc3"> خروج بدون إذن</div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>تفاصيل وملاحظات حول الانضباط</label>
+            <textarea id="discNote" rows="2"></textarea>
+        </div>
+    </div>
+
+    <!-- 5. سير الدروس -->
+    <div class="section sec-5">
+        <div class="section-title"><i style="background:var(--purple)"></i> 🟣 5. سير الدروس</div>
+        <div class="grid">
+            <div>
+                <label>حالة سير الدروس</label>
+                <select id="lessonState">
+                    <option>سارت بشكل عادي ✅</option>
+                    <option>هناك بعض التذبذب ⚠️</option>
+                    <option>توقف في بعض الحصص ❌</option>
+                </select>
+            </div>
+            <div><label>نقص في الوسائل؟</label><input type="text" id="tools" placeholder="اذكر الوسائل الناقصة إن وجدت"></div>
+        </div>
+    </div>
+
+    <!-- 6. الحوادث -->
+    <div class="section sec-6">
+        <div class="section-title"><i style="background:var(--black)"></i> ⚫ 6. الحوادث</div>
+        <textarea id="incidents" rows="2" placeholder="سجل أي حادث أو إصابة أو مشكلة حادة بين التلاميذ..."></textarea>
+    </div>
+
+    <!-- 7. الملاحظات العامة -->
+    <div class="section sec-7">
+        <div class="section-title"><i style="background:var(--gray)"></i> ⚪ 7. الملاحظات العامة</div>
+        <textarea id="finalNotes" rows="2" placeholder="سجل ملاحظاتك حول مستوى التلاميذ أو أي مشاكل أخرى..."></textarea>
+    </div>
+
+    <!-- 8. معلومات إضافية (القسم الجديد) -->
+    <div class="section sec-8">
+        <div class="section-title"><i style="background:var(--orange)"></i> 🟠 8. معلومات إضافية للمشرف</div>
+        <div class="grid">
+            <div>
+                <label>عنوان المعلومة (مثلاً: زيارة رسمية)</label>
+                <input type="text" id="extraTitle" placeholder="أدخل عنواناً للمعلومة">
+            </div>
+            <div>
+                <label>التفاصيل</label>
+                <input type="text" id="extraDetail" placeholder="اكتب تفاصيل المعلومة هنا">
+            </div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>ملاحظات إضافية أخرى</label>
+            <textarea id="extraLong" rows="2" placeholder="أي إضافات يراها المشرف ضرورية للسجل..."></textarea>
+        </div>
+    </div>
+
+    <!-- الأزرار -->
+    <div class="btn-area">
+        <button class="btn-save" onclick="saveData()">💾 حفظ التقرير</button>
+        <button class="btn-print" onclick="window.print()">🖨️ طباعة الصفحة</button>
+        <button class="btn-reset" onclick="resetForm()">🧹 مسح البيانات</button>
+    </div>
+
+    <!-- الأرشيف -->
+    <div class="archive-section">
+        <h3>📂 التقارير السابقة المحفوظة</h3>
+        <div id="logHistory"></div>
+    </div>
+</div>
+
+<script>
+    // ضبط التاريخ الافتراضي لليوم
+    document.getElementById('date').valueAsDate = new Date();
+
+    function saveData() {
+        const report = {
+            date: document.getElementById('date').value,
+            supervisor: document.getElementById('supervisor').value,
+            school: document.getElementById('school').value,
+            absCount: document.getElementById('absCount').value,
+            absClasses: document.getElementById('absClasses').value,
+            absNames: document.getElementById('absNames').value,
+            profAbs: document.getElementById('profAbs').value,
+            incidents: document.getElementById('incidents').value,
+            finalNotes: document.getElementById('finalNotes').value,
+            // بيانات القسم الإضافي الجديد
+            extraTitle: document.getElementById('extraTitle').value,
+            extraDetail: document.getElementById('extraDetail').value,
+            extraLong: document.getElementById('extraLong').value,
+            id: Date.now()
+        };
+
+        let reports = JSON.parse(localStorage.getItem('supervisor_reports_v2') || '[]');
+        reports.unshift(report);
+        localStorage.setItem('supervisor_reports_v2', JSON.stringify(reports));
+        alert("تم حفظ التقرير بنجاح ✅");
+        showLogs();
+    }
+
+    function showLogs() {
+        const reports = JSON.parse(localStorage.getItem('supervisor_reports_v2') || '[]');
+        const container = document.getElementById('logHistory');
+        container.innerHTML = '';
+        reports.forEach((r, index) => {
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            div.innerHTML = `📅 التقرير: ${r.date} | 👤 المشرف: ${r.supervisor || 'غير مسجل'} | 🏫 ${r.school || 'مؤسسة عامة'}`;
+            div.onclick = () => loadEntry(index);
+            container.appendChild(div);
+        });
+    }
+
+    function loadEntry(index) {
+        const reports = JSON.parse(localStorage.getItem('supervisor_reports_v2'));
+        const r = reports[index];
+        document.getElementById('date').value = r.date;
+        document.getElementById('supervisor').value = r.supervisor;
+        document.getElementById('school').value = r.school;
+        document.getElementById('absCount').value = r.absCount;
+        document.getElementById('absClasses').value = r.absClasses;
+        document.getElementById('absNames').value = r.absNames;
+        document.getElementById('profAbs').value = r.profAbs;
+        document.getElementById('incidents').value = r.incidents;
+        document.getElementById('finalNotes').value = r.finalNotes;
+        // تحميل بيانات القسم الجديد
+        document.getElementById('extraTitle').value = r.extraTitle || '';
+        document.getElementById('extraDetail').value = r.extraDetail || '';
+        document.getElementById('extraLong').value = r.extraLong || '';
+        
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function resetForm() {
+        if(confirm("هل تريد مسح جميع البيانات الحالية في النموذج؟")) {
+            location.reload();
+        }
+    }
+
+    window.onload = showLogs;
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقرير اليومي للمشرف التربوي - النسخة المطورة</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --green: #27ae60; --yellow: #f1c40f; --blue: #3498db;
+            --red: #e74c3c; --purple: #9b59b6; --black: #2c3e50;
+            --gray: #7f8c8d; --orange: #e67e22; --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0; padding: 10px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .main-header {
+            background: var(--black);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--green);
+        }
+
+        .main-header h1 { margin: 0; font-size: 1.4rem; }
+
+        .section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 900;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            color: #2c3e50;
+        }
+
+        .section-title i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.85rem; }
+        input, textarea, select {
+            width: 100%; padding: 10px; border: 1px solid #ccc;
+            border-radius: 6px; box-sizing: border-box; font-family: 'Cairo';
+        }
+
+        /* تنسيق خاص بكل قسم بالألوان المطلوبة */
+        .sec-1 { border-right: 5px solid var(--green); }
+        .sec-2 { border-right: 5px solid var(--yellow); }
+        .sec-3 { border-right: 5px solid var(--blue); }
+        .sec-4 { border-right: 5px solid var(--red); background: #fffafa; }
+        .sec-5 { border-right: 5px solid var(--purple); }
+        .sec-6 { border-right: 5px solid var(--black); background: #f9f9f9; }
+        .sec-7 { border-right: 5px solid var(--gray); }
+        .sec-8 { border-right: 5px solid var(--orange); background: #fffcf9; } /* القسم الجديد */
+
+        .checks-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; }
+        .check-item { display: flex; align-items: center; gap: 5px; font-size: 0.9rem; }
+        .check-item input { width: auto; }
+
+        .btn-area {
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            background: #fff;
+        }
+
+        button {
+            flex: 1; padding: 12px; border: none; border-radius: 8px;
+            font-weight: bold; cursor: pointer; font-family: 'Cairo'; font-size: 1rem;
+        }
+
+        .btn-save { background: var(--green); color: white; }
+        .btn-print { background: var(--black); color: white; }
+        .btn-reset { background: #eee; color: #333; }
+
+        .archive-section { padding: 20px; background: #ececec; }
+        .log-item {
+            background: white; padding: 12px; border-radius: 8px;
+            margin-bottom: 8px; border-right: 4px solid var(--orange);
+            cursor: pointer; font-size: 0.9rem;
+        }
+
+        @media print {
+            .btn-area, .archive-section, .btn-reset { display: none !important; }
+            .container { box-shadow: none; width: 100%; border: none; }
+            body { background: white; padding: 0; }
+            textarea { border: none; resize: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="main-header">
+        <h1>📓 السجل اليومي للمشرف التربوي</h1>
+    </div>
+
+    <!-- 1. المعلومات العامة -->
+    <div class="section sec-1">
+        <div class="section-title"><i style="background:var(--green)"></i> 🟢 1. المعلومات العامة</div>
+        <div class="grid">
+            <div><label>📅 التاريخ</label><input type="date" id="date"></div>
+            <div><label>🏫 المؤسسة</label><input type="text" id="school" placeholder="اسم المؤسسة"></div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>👤 اسم المشرف القائم بالتقرير</label>
+            <input type="text" id="supervisor" placeholder="اكتب اسم المشرف هنا">
+        </div>
+    </div>
+
+    <!-- 2. الغيابات -->
+    <div class="section sec-2">
+        <div class="section-title"><i style="background:var(--yellow)"></i> 🟡 2. غيابات التلاميذ</div>
+        <div class="grid">
+            <div><label>عدد التلاميذ الغائبين</label><input type="number" id="absCount"></div>
+            <div><label>الأقسام المعنية</label><input type="text" id="absClasses"></div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>أسماء الغائبين بالتفصيل</label>
+            <textarea id="absNames" rows="2"></textarea>
+        </div>
+    </div>
+
+    <!-- 3. غياب الأساتذة -->
+    <div class="section sec-3">
+        <div class="section-title"><i style="background:var(--blue)"></i> 🔵 3. غياب الأساتذة</div>
+        <textarea id="profAbs" rows="2" placeholder="اسم الأستاذ - المادة - هل تم تعويض الحصة؟"></textarea>
+    </div>
+
+    <!-- 4. الانضباط -->
+    <div class="section sec-4">
+        <div class="section-title"><i style="background:var(--red)"></i> 🔴 4. الانضباط</div>
+        <div class="checks-row">
+            <div class="check-item"><input type="checkbox" id="disc1"> شجار</div>
+            <div class="check-item"><input type="checkbox" id="disc2"> تأخر</div>
+            <div class="check-item"><input type="checkbox" id="disc3"> خروج بدون إذن</div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>تفاصيل وملاحظات حول الانضباط</label>
+            <textarea id="discNote" rows="2"></textarea>
+        </div>
+    </div>
+
+    <!-- 5. سير الدروس -->
+    <div class="section sec-5">
+        <div class="section-title"><i style="background:var(--purple)"></i> 🟣 5. سير الدروس</div>
+        <div class="grid">
+            <div>
+                <label>حالة سير الدروس</label>
+                <select id="lessonState">
+                    <option>سارت بشكل عادي ✅</option>
+                    <option>هناك بعض التذبذب ⚠️</option>
+                    <option>توقف في بعض الحصص ❌</option>
+                </select>
+            </div>
+            <div><label>نقص في الوسائل؟</label><input type="text" id="tools" placeholder="اذكر الوسائل الناقصة إن وجدت"></div>
+        </div>
+    </div>
+
+    <!-- 6. الحوادث -->
+    <div class="section sec-6">
+        <div class="section-title"><i style="background:var(--black)"></i> ⚫ 6. الحوادث</div>
+        <textarea id="incidents" rows="2" placeholder="سجل أي حادث أو إصابة أو مشكلة حادة بين التلاميذ..."></textarea>
+    </div>
+
+    <!-- 7. الملاحظات العامة -->
+    <div class="section sec-7">
+        <div class="section-title"><i style="background:var(--gray)"></i> ⚪ 7. الملاحظات العامة</div>
+        <textarea id="finalNotes" rows="2" placeholder="سجل ملاحظاتك حول مستوى التلاميذ أو أي مشاكل أخرى..."></textarea>
+    </div>
+
+    <!-- 8. معلومات إضافية (القسم الجديد) -->
+    <div class="section sec-8">
+        <div class="section-title"><i style="background:var(--orange)"></i> 🟠 8. معلومات إضافية للمشرف</div>
+        <div class="grid">
+            <div>
+                <label>عنوان المعلومة (مثلاً: زيارة رسمية)</label>
+                <input type="text" id="extraTitle" placeholder="أدخل عنواناً للمعلومة">
+            </div>
+            <div>
+                <label>التفاصيل</label>
+                <input type="text" id="extraDetail" placeholder="اكتب تفاصيل المعلومة هنا">
+            </div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>ملاحظات إضافية أخرى</label>
+            <textarea id="extraLong" rows="2" placeholder="أي إضافات يراها المشرف ضرورية للسجل..."></textarea>
+        </div>
+    </div>
+
+    <!-- الأزرار -->
+    <div class="btn-area">
+        <button class="btn-save" onclick="saveData()">💾 حفظ التقرير</button>
+        <button class="btn-print" onclick="window.print()">🖨️ طباعة الصفحة</button>
+        <button class="btn-reset" onclick="resetForm()">🧹 مسح البيانات</button>
+    </div>
+
+    <!-- الأرشيف -->
+    <div class="archive-section">
+        <h3>📂 التقارير السابقة المحفوظة</h3>
+        <div id="logHistory"></div>
+    </div>
+</div>
+
+<script>
+    // ضبط التاريخ الافتراضي لليوم
+    document.getElementById('date').valueAsDate = new Date();
+
+    function saveData() {
+        const report = {
+            date: document.getElementById('date').value,
+            supervisor: document.getElementById('supervisor').value,
+            school: document.getElementById('school').value,
+            absCount: document.getElementById('absCount').value,
+            absClasses: document.getElementById('absClasses').value,
+            absNames: document.getElementById('absNames').value,
+            profAbs: document.getElementById('profAbs').value,
+            incidents: document.getElementById('incidents').value,
+            finalNotes: document.getElementById('finalNotes').value,
+            // بيانات القسم الإضافي الجديد
+            extraTitle: document.getElementById('extraTitle').value,
+            extraDetail: document.getElementById('extraDetail').value,
+            extraLong: document.getElementById('extraLong').value,
+            id: Date.now()
+        };
+
+        let reports = JSON.parse(localStorage.getItem('supervisor_reports_v2') || '[]');
+        reports.unshift(report);
+        localStorage.setItem('supervisor_reports_v2', JSON.stringify(reports));
+        alert("تم حفظ التقرير بنجاح ✅");
+        showLogs();
+    }
+
+    function showLogs() {
+        const reports = JSON.parse(localStorage.getItem('supervisor_reports_v2') || '[]');
+        const container = document.getElementById('logHistory');
+        container.innerHTML = '';
+        reports.forEach((r, index) => {
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            div.innerHTML = `📅 التقرير: ${r.date} | 👤 المشرف: ${r.supervisor || 'غير مسجل'} | 🏫 ${r.school || 'مؤسسة عامة'}`;
+            div.onclick = () => loadEntry(index);
+            container.appendChild(div);
+        });
+    }
+
+    function loadEntry(index) {
+        const reports = JSON.parse(localStorage.getItem('supervisor_reports_v2'));
+        const r = reports[index];
+        document.getElementById('date').value = r.date;
+        document.getElementById('supervisor').value = r.supervisor;
+        document.getElementById('school').value = r.school;
+        document.getElementById('absCount').value = r.absCount;
+        document.getElementById('absClasses').value = r.absClasses;
+        document.getElementById('absNames').value = r.absNames;
+        document.getElementById('profAbs').value = r.profAbs;
+        document.getElementById('incidents').value = r.incidents;
+        document.getElementById('finalNotes').value = r.finalNotes;
+        // تحميل بيانات القسم الجديد
+        document.getElementById('extraTitle').value = r.extraTitle || '';
+        document.getElementById('extraDetail').value = r.extraDetail || '';
+        document.getElementById('extraLong').value = r.extraLong || '';
+        
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function resetForm() {
+        if(confirm("هل تريد مسح جميع البيانات الحالية في النموذج؟")) {
+            location.reload();
+        }
+    }
+
+    window.onload = showLogs;
+</script>
+
+</body>
+</html>
